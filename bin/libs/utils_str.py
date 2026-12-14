@@ -359,21 +359,32 @@ class Str:
     return Result
 
   @staticmethod
-  def getSimilarity(Text1 : str, Text2 : str) -> float:
+  def getSimilarity(Text1 : str, Text2 : str, CaseSensitive : bool = True) -> float:
     from difflib import SequenceMatcher
+    if not CaseSensitive:
+      Text1 = Text1.lower()
+      Text2 = Text2.lower()
     return SequenceMatcher(None, Text1, Text2, autojunk=False).ratio()
-
+  
   @staticmethod
-  def getMostSimilar(Text : str, ListOfStrings : list, ReturnAlsoSimilarityRatio : bool = False):
+  def getMostSimilar(Text : str, ListOfStrings : list, ReturnAlsoSimilarityRatio : bool = False, RequiredMinimumSimilarity : float = None, CaseSensitive : bool = True):
     BestText, BestSim = None, None
     for Text2 in ListOfStrings:
-      Sim = Str.similarity(Text, Text2)
+      if CaseSensitive:
+        Sim = Str.getSimilarity(Text, Text2)
+      else:
+        Sim = Str.getSimilarity(Text.lower(), Text2.lower())
       if Sim == 1.0:
         if ReturnAlsoSimilarityRatio:
           return Text2, Sim
         return Text2
       if (BestText is None) or (Sim > BestSim):
         BestText, BestSim = Text2, Sim
+    if RequiredMinimumSimilarity is not None:
+      if BestSim < RequiredMinimumSimilarity:
+        if ReturnAlsoSimilarityRatio:
+          return None, BestSim
+        return None
     if ReturnAlsoSimilarityRatio:
       return BestText, BestSim
     return BestText

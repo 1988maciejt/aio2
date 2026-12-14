@@ -228,6 +228,9 @@ class SimpleCSV:
         return SubCSV1, SubCSV2
     
     def getNumpyArraysForML(self, YColumnCount: int = 1) -> tuple:
+        if self.getRowCount() <= 0:
+            Aio.printError("SimpleCSV.getNumpyArraysForML: No data available to convert to numpy arrays.")
+            return None
         data = numpy.array(self.getAllRows(), dtype=numpy.float32)
         split_point = self.getColumnCount() - YColumnCount
         np_x = data[:, :split_point]
